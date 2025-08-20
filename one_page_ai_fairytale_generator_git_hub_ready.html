@@ -1,0 +1,228 @@
+// File: src/App.jsx
+import { useState } from "react";
+
+function Logo({ size = 28 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop stopColor="hsl(270 80% 55%)" />
+          <stop offset="1" stopColor="hsl(200 90% 55%)" />
+        </linearGradient>
+      </defs>
+      <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#g)" />
+      <path d="M20 40c8-2 13-16 24-16v16c-8 0-13 8-24 8V40Z" fill="white" fillOpacity=".85" />
+      <circle cx="24" cy="24" r="4" fill="white" />
+    </svg>
+  );
+}
+
+function Header() {
+  return (
+    <header className="container site" role="banner">
+      <a href="#home" className="brand" aria-label="Home">
+        <Logo size={32} /> <span>Fairytale Generator</span>
+      </a>
+      <nav className="primary" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#demo">Demo</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </header>
+  );
+}
+
+function Menu() {
+  return (
+    <div className="menu-card">
+      <strong style={{ display: "block", padding: ".5rem .75rem" }}>Navigate</strong>
+      {["home", "about", "demo", "faq", "contact"].map((id) => (
+        <a key={id} href={`#${id}`}>
+          {id[0].toUpperCase() + id.slice(1)}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className="container site" role="contentinfo">
+      <div className="footer-grid">
+        <p className="muted">© {year} Fairytale Generator — a demo one‑pager using React.</p>
+        <p><a href="#home">Back to top ↑</a></p>
+      </div>
+    </footer>
+  );
+}
+
+function craftStory({ protagonist, setting, tone, moral, spark, length }) {
+  const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const wordGoal = { short: 120, medium: 200, long: 300 };
+
+  protagonist = protagonist || rnd(["a curious child", "a small fox", "an apprentice baker"]);
+  setting = setting || rnd(["a moonlit forest", "a hill of windmills", "a seaside village"]);
+  tone = tone || "Whimsical";
+  moral = moral || rnd(["kindness finds its way back", "courage grows when shared"]);
+  spark = spark || "Starlight map";
+  const lengthCap = wordGoal[length] || 120;
+
+  const openings = {
+    Whimsical: ["Once, when the stars were practicing their twinkle,", "On a night stitched with silver thread,"],
+    Cozy: ["On a soft evening scented with cinnamon,", "In a village that yawned like a cat,"],
+    Epic: ["When the old constellations shifted their thrones,", "In an age of long shadows and bright hearts,"],
+    "Spooky (friendly)": ["When the moon wore a mischievous grin,", "On a night that creaked like a stair,"],
+    Heroic: ["When the bell of bravery rang three times,", "In the hush before dawn's first color,"]
+  }[tone] || ["Once upon a maybe,"];
+
+  const beats = [
+    `${rnd(openings)} ${protagonist} lived near ${setting}.`,
+    `One day a ${spark.toLowerCase()} nudged them toward a small trouble no one else noticed.`,
+    `Along the path they met unlikely helpers who traded jokes for courage and crumbs for maps.`,
+    `A choice arrived: turn back, or step forward with a heart louder than fear.`,
+    `They stepped forward. The world, pleased, unfolded like a pop‑up book.`
+  ];
+
+  const closers = [
+    `Since then, doors open a little easier for those who knock kindly.`,
+    `And if you listen, even rocks share secrets with patient companions.`,
+    `The village still tells the tale whenever the kettle hums.`
+  ];
+
+  let story = beats.join(" ");
+  const spices = [
+    "The wind carried giggles from places without windows.",
+    "Lanterns bobbed like patient fireflies.",
+    "Footprints rearranged themselves into arrows when thanked.",
+    "Even the shadows practiced being less scary."
+  ];
+  while (story.split(/\s+/).length < lengthCap) story += " " + rnd(spices);
+  story += ` ${rnd(closers)}`;
+  story += `\n\nMoral: ${moral}.`;
+  return story;
+}
+
+function Demo() {
+  const [form, setForm] = useState({ protagonist: "", setting: "", tone: "Whimsical", moral: "", length: "short", spark: "Talking animals" });
+  const [story, setStory] = useState("");
+  const [status, setStatus] = useState("");
+
+  const handleChange = (e) => setForm({ ...form, [e.target.id]: e.target.value });
+
+  const generate = () => {
+    const text = craftStory(form);
+    setStory(text);
+    setStatus("Story generated locally.");
+  };
+
+  const copy = async () => {
+    if (!story) return setStatus("Nothing to copy yet.");
+    await navigator.clipboard.writeText(story);
+    setStatus("Copied to clipboard!");
+  };
+
+  return (
+    <section id="demo" className="card">
+      <p className="kicker">Live demo</p>
+      <h2 className="h2">Generate a tiny fairytale</h2>
+      <div className="stack">
+        <div className="row">
+          <div>
+            <label htmlFor="protagonist">Protagonist</label>
+            <input id="protagonist" type="text" value={form.protagonist} onChange={handleChange} />
+          </div>
+          <div>
+            <label htmlFor="setting">Setting</label>
+            <input id="setting" type="text" value={form.setting} onChange={handleChange} />
+          </div>
+          <div>
+            <label htmlFor="tone">Tone</label>
+            <select id="tone" value={form.tone} onChange={handleChange}>
+              <option>Whimsical</option>
+              <option>Cozy</option>
+              <option>Epic</option>
+              <option>Spooky (friendly)</option>
+              <option>Heroic</option>
+            </select>
+          </div>
+        </div>
+        <div className="row">
+          <div>
+            <label htmlFor="moral">Moral</label>
+            <input id="moral" type="text" value={form.moral} onChange={handleChange} />
+          </div>
+          <div>
+            <label htmlFor="length">Length</label>
+            <select id="length" value={form.length} onChange={handleChange}>
+              <option value="short">~120 words</option>
+              <option value="medium">~200 words</option>
+              <option value="long">~300 words</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="spark">Magic spark</label>
+            <select id="spark" value={form.spark} onChange={handleChange}>
+              <option>Talking animals</option>
+              <option>Time‑twisting clock</option>
+              <option>Wish‑granting pebble</option>
+              <option>Kindly witch</option>
+              <option>Starlight map</option>
+            </select>
+          </div>
+        </div>
+        <div className="cta">
+          <button className="btn" onClick={generate}>Generate story</button>
+          <button className="btn secondary" onClick={copy}>Copy</button>
+          <span className="status">{status}</span>
+        </div>
+        <article className="output card" aria-label="Generated story">{story}</article>
+      </div>
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <div className="container shell" id="main">
+        <aside className="menu">
+          <Menu />
+        </aside>
+        <main className="grid" id="content">
+          <section id="home" className="hero">
+            <p className="badge">🔮 AI + Storycraft • Live Demo</p>
+            <h1>Spin enchanting tales with the <span className="highlight">Fairytale Generator</span></h1>
+            <p className="lede">A modern, component‑driven one‑pager in React.</p>
+            <div className="cta">
+              <a className="btn" href="#demo">Try the demo</a>
+              <a className="btn secondary" href="#about">How it works</a>
+            </div>
+          </section>
+          <section id="about" className="card">
+            <p className="kicker">Overview</p>
+            <h2 className="h2">Composable, accessible, and fast</h2>
+            <p>This site is now React‑based and deployable on GitHub Pages.</p>
+          </section>
+          <Demo />
+          <section id="contact" className="card">
+            <p className="kicker">Get in touch</p>
+            <h2 className="h2">Bring your fairytales to life</h2>
+            <p>Fork the repo, tweak the styles, and plug in your AI. ✨</p>
+          </section>
+        </main>
+      </div>
+      <Footer />
+    </>
+  );
+}
